@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập 35a - Form Đăng ký</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .page-wrapper {
+            width: 100%;
+            max-width: 480px;
+        }
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            color: #007bff;
+            font-weight: 500;
+            margin-bottom: 14px;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .form-card {
+            background-color: #ffffff;
+            padding: 28px 24px;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        }
+        @media (min-width: 600px) {
+            .form-card {
+                padding: 36px 40px;
+            }
+        }
+        h1 {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #6c757d;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label.field-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #2c3e50;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 15px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+        }
+        input.is-invalid {
+            border-color: #dc3545;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .checkbox-group label {
+            font-size: 14px;
+            color: #495057;
+            line-height: 1.45;
+            cursor: pointer;
+        }
+        .error-text {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 5px;
+            min-height: 18px;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-submit:hover {
+            background-color: #0056b3;
+        }
+        .success-box {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-wrapper">
+        <a href="index.html" class="back-link">&larr; Quay lại Trang chủ</a>
+
+        <div class="form-card">
+            <h1>Đăng ký Tài khoản</h1>
+            <p class="subtitle">Điền đầy đủ thông tin bên dưới để tạo tài khoản</p>
+
+            <!-- novalidate để JavaScript kiểm soát hoàn toàn thông báo lỗi -->
+            <form id="registerForm" novalidate>
+                <div class="form-group">
+                    <label class="field-label" for="fullName">Họ và tên</label>
+                    <input type="text" id="fullName" name="fullName" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name">
+                    <div class="error-text" id="nameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="field-label" for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="ten@example.com" autocomplete="email">
+                    <div class="error-text" id="emailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="field-label" for="password">Mật khẩu</label>
+                    <input type="password" id="password" name="password" placeholder="Tối thiểu 8 ký tự, gồm hoa, thường, số" autocomplete="new-password">
+                    <div class="error-text" id="passwordError"></div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="terms" name="terms">
+                    <label for="terms">Tôi đồng ý với các điều khoản dịch vụ và chính sách bảo mật.</label>
+                </div>
+                <div class="error-text" id="termsError" style="margin-top: -12px; margin-bottom: 14px;"></div>
+
+                <button type="submit" class="btn-submit">Đăng ký</button>
+            </form>
+
+            <div class="success-box" id="successBox"></div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "registered_users";
+        const form = document.getElementById("registerForm");
+        const nameInput = document.getElementById("fullName");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const termsInput = document.getElementById("terms");
+        const successBox = document.getElementById("successBox");
+
+        const errorEls = {
+            name: document.getElementById("nameError"),
+            email: document.getElementById("emailError"),
+            password: document.getElementById("passwordError"),
+            terms: document.getElementById("termsError")
+        };
+
+        // Hàm băm đơn giản phi mật mã hóa để không lưu mật khẩu thô vào localStorage
+        function hashPasswordPreview(plainText) {
+            let hash = 2166136261;
+            for (let i = 0; i < plainText.length; i++) {
+                hash ^= plainText.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return "fnv1a_" + (hash >>> 0).toString(16);
+        }
+
+        function setError(inputEl, errorEl, message) {
+            errorEl.textContent = message;
+            if (inputEl && inputEl.type !== "checkbox") {
+                inputEl.classList.toggle("is-invalid", Boolean(message));
+            }
+        }
+
+        function clearAllErrors() {
+            setError(nameInput, errorEls.name, "");
+            setError(emailInput, errorEls.email, "");
+            setError(passwordInput, errorEls.password, "");
+            setError(termsInput, errorEls.terms, "");
+            successBox.style.display = "none";
+            successBox.textContent = "";
+        }
+
+        function validateForm(data) {
+            let isValid = true;
+
+            if (!data.name) {
+                setError(nameInput, errorEls.name, "Vui lòng nhập họ và tên.");
+                isValid = false;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+            if (!data.email) {
+                setError(emailInput, errorEls.email, "Vui lòng nhập địa chỉ email.");
+                isValid = false;
+            } else if (!emailRegex.test(data.email)) {
+                setError(emailInput, errorEls.email, "Email không hợp lệ (ví dụ: ten@example.com).");
+                isValid = false;
+            }
+
+            const hasUpper = /[A-Z]/.test(data.password);
+            const hasLower = /[a-z]/.test(data.password);
+            const hasNumber = /\d/.test(data.password);
+            const hasMinLength = data.password.length >= 8;
+
+            if (!hasMinLength || !hasUpper || !hasLower || !hasNumber) {
+                setError(
+                    passwordInput,
+                    errorEls.password,
+                    "Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường và chữ số."
+                );
+                isValid = false;
+            }
+
+            if (!data.agreedTerms) {
+                setError(termsInput, errorEls.terms, "Bạn cần đồng ý với điều khoản để đăng ký.");
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function readStoredUsers() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                console.error("Lỗi đọc dữ liệu localStorage:", err);
+                return [];
+            }
+        }
+
+        form.addEventListener("submit", function (event) {
+            // 1. Chặn hành vi tải lại trang mặc định của form
+            event.preventDefault();
+            clearAllErrors();
+
+            const formData = {
+                name: nameInput.value.trim(),
+                email: emailInput.value.trim().toLowerCase(),
+                password: passwordInput.value,
+                agreedTerms: termsInput.checked
+            };
+
+            // 2. Kiểm tra hợp lệ trước khi lưu
+            if (!validateForm(formData)) {
+                return;
+            }
+
+            // 3. Đọc danh sách cũ, lưu bản ghi mới an toàn
+            const users = readStoredUsers();
+            const safeRecord = {
+                id: Date.now(),
+                name: formData.name,
+                email: formData.email,
+                passwordDigest: hashPasswordPreview(formData.password),
+                agreedTerms: true,
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(safeRecord);
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+                successBox.style.display = "block";
+                // Dùng textContent để tránh chèn mã HTML từ input người dùng
+                successBox.textContent = `Đăng ký thành công cho tài khoản "${safeRecord.name}" (${safeRecord.email}). Thông tin đã được lưu vào LocalStorage.`;
+                form.reset();
+            } catch (err) {
+                setError(
+                    termsInput,
+                    errorEls.terms,
+                    "Không thể lưu vào LocalStorage (có thể do trình duyệt đầy bộ nhớ hoặc chế độ riêng tư)."
+                );
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html> 
+
+<html lang="vi"> 
+
+<head> 
+
+    <meta charset="UTF-8"> 
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+
+    <title>Mini Game Hứng Táo</title> 
+
+ 
+
+    <style> 
+
+        body { 
+
+            text-align: center; 
+
+            font-family: Arial, sans-serif; 
+
+            background: #f4f4f4; 
+
+        } 
+
+ 
+
+        #game-container { 
+
+            width: 500px; 
+
+            height: 400px; 
+
+            margin: 20px auto; 
+
+            border-radius: 15px; 
+
+            background-color: #e8f7ff; 
+
+            border: 2px solid #333; 
+
+            position: relative; 
+
+            overflow: hidden; 
+
+        } 
+
+ 
+
+        #basket { 
+
+            width: 80px; 
+
+            height: 40px; 
+
+            background-color: saddlebrown; 
+
+            border-radius: 0 0 20px 20px; 
+
+            position: absolute; 
+
+            bottom: 10px; 
+
+            left: 210px; 
+
+        } 
+
+ 
+
+        #apple { 
+
+            width: 30px; 
+
+            height: 30px; 
+
+            background: red; 
+
+            border-radius: 50%; 
+
+            position: absolute; 
+
+            top: 0; 
+
+            left: 100px; 
+
+        } 
+
+ 
+
+        .info { 
+
+            margin: 10px; 
+
+            font-size: 20px; 
+
+            font-weight: bold; 
+
+        } 
+
+ 
+
+        button { 
+
+            padding: 10px 20px; 
+
+            font-size: 16px; 
+
+            cursor: pointer; 
+
+        } 
+
+ 
+
+        #message { 
+
+            margin-top: 10px; 
+
+            font-size: 24px; 
+
+            color: red; 
+
+            font-weight: bold; 
+
+        } 
+
+    </style> 
+
+</head> 
+
+<body> 
+
+ 
+
+    <h2>🍎 Game Hứng Táo 🍎</h2> 
+
+ 
+
+    <div class="info"> 
+
+        Điểm số: <span id="score">0</span> | 
+
+        Mạng sống: <span id="lives">3</span> 
+
+    </div> 
+
+ 
+
+    <button id="startBtn">Bắt đầu</button> 
+
+ 
+
+    <div id="game-container"> 
+
+        <div id="apple"></div> 
+
+        <div id="basket"></div> 
+
+    </div> 
+
+ 
+
+    <div id="message"></div> 
+
+ 
+
+    <script> 
+
+        const gameContainer = document.getElementById("game-container"); 
+
+        const basket = document.getElementById("basket"); 
+
+        const apple = document.getElementById("apple"); 
+
+        const scoreText = document.getElementById("score"); 
+
+        const livesText = document.getElementById("lives"); 
+
+        const message = document.getElementById("message"); 
+
+        const startBtn = document.getElementById("startBtn"); 
+
+ 
+
+        let basketLeft = 210; 
+
+ 
+
+        let appleTop = 0; 
+
+        let appleLeft = 100; 
+
+ 
+
+        let score = 0; 
+
+        let lives = 3; 
+
+ 
+
+        let fallSpeed = 3; 
+
+        let gameLoop = null; 
+
+        let gameStarted = false; 
+
+ 
+
+        // Điều khiển giỏ 
+
+        document.addEventListener("keydown", (e) => { 
+
+            if (!gameStarted) return; 
+
+ 
+
+            if (e.key === "ArrowLeft") { 
+
+                basketLeft -= 20; 
+
+ 
+
+                if (basketLeft < 0) { 
+
+                    basketLeft = 0; 
+
+                } 
+
+            } 
+
+ 
+
+            if (e.key === "ArrowRight") { 
+
+                basketLeft += 20; 
+
+ 
+
+                const maxPosition = 
+
+gameContainer.clientWidth - basket.clientWidth; 
+
+ 
+
+                if (basketLeft > maxPosition) { 
+
+                    basketLeft = maxPosition; 
+
+                } 
+
+            } 
+
+ 
+
+            basket.style.left = basketLeft + "px"; 
+
+        }); 
+
+ 
+
+        // Reset táo 
+
+        function resetApple() { 
+
+            appleTop = 0; 
+
+ 
+
+            appleLeft = Math.floor( 
+
+                Math.random() * 
+
+                (gameContainer.clientWidth - apple.clientWidth) 
+
+            ); 
+
+ 
+
+            apple.style.top = appleTop + "px"; 
+
+            apple.style.left = appleLeft + "px"; 
+
+        } 
+
+ 
+
+        // Kiểm tra va chạm 
+
+        function checkCollision() { 
+
+ 
+
+            const appleRect = apple.getBoundingClientRect(); 
+
+            const basketRect = basket.getBoundingClientRect(); 
+
+ 
+
+            return ( 
+
+                appleRect.bottom >= basketRect.top && 
+
+                appleRect.left < basketRect.right && 
+
+                appleRect.right > basketRect.left 
+
+            ); 
+
+        } 
+
+ 
+
+        // Vòng lặp game 
+
+        function updateGame() { 
+
+ 
+
+            appleTop += fallSpeed; 
+
+            apple.style.top = appleTop + "px"; 
+
+ 
+
+            // Hứng được táo 
+
+            if (checkCollision()) { 
+
+ 
+
+                score++; 
+
+                scoreText.textContent = score; 
+
+ 
+
+                fallSpeed += 0.2; 
+
+ 
+
+                resetApple(); 
+
+            } 
+
+ 
+
+            // Táo rơi xuống đất 
+
+            if ( 
+
+                appleTop > 
+
+                gameContainer.clientHeight - apple.clientHeight 
+
+            ) { 
+
+ 
+
+                lives--; 
+
+                livesText.textContent = lives; 
+
+ 
+
+                if (lives <= 0) { 
+
+                    clearInterval(gameLoop); 
+
+                    gameStarted = false; 
+
+                    message.textContent = "GAME OVER!"; 
+
+                    return; 
+
+                } 
+
+ 
+
+                resetApple(); 
+
+            } 
+
+        } 
+
+ 
+
+        // Bắt đầu game 
+
+        startBtn.addEventListener("click", () => { 
+
+ 
+
+            clearInterval(gameLoop); 
+
+ 
+
+            score = 0; 
+
+            lives = 3; 
+
+            fallSpeed = 3; 
+
+ 
+
+            scoreText.textContent = score; 
+
+            livesText.textContent = lives; 
+
+ 
+
+            message.textContent = ""; 
+
+ 
+
+            basketLeft = 210; 
+
+            basket.style.left = basketLeft + "px"; 
+
+ 
+
+            resetApple(); 
+
+ 
+
+            gameStarted = true; 
+
+ 
+
+            gameLoop = setInterval(updateGame, 20); 
+
+        }); 
+
+    </script> 
+
+ 
+
+</body> 
+
+</html> 

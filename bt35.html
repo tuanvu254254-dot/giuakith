@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập 35 - Danh sách sản phẩm</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .back-link {
+            text-decoration: none;
+            color: #007bff;
+            font-weight: 500;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .search-box {
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-box input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+        }
+
+        /* CSS Grid Responsive cho danh sách sản phẩm */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+        .product-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background-color: #e9ecef;
+        }
+        .product-info {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: space-between;
+        }
+        .product-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+        .product-desc {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        .product-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #d9534f;
+        }
+
+        /* Thông báo lỗi khi không tìm thấy */
+        .error-message {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-bar">
+            <div>
+                <a href="index.html" class="back-link">← Quay lại Trang chủ</a>
+                <h1 style="margin-top: 8px; font-size: 24px;">Danh sách Sản phẩm</h1>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Nhập tên sản phẩm cần tìm..." autocomplete="off">
+            </div>
+        </div>
+
+        <!-- Khu vực hiển thị danh sách sản phẩm -->
+        <div id="productList" class="product-grid"></div>
+
+        <!-- Khu vực hiển thị thông báo khi không có kết quả -->
+        <div id="errorMessage" class="error-message"></div>
+    </div>
+
+    <script>
+        // 1. Mảng dữ liệu sản phẩm (6 sản phẩm)
+        const products = [
+            {
+                id: 1,
+                name: "Áo phông Cotton Basic",
+                price: "199.000 VNĐ",
+                desc: "Chất liệu cotton 100% thoáng mát, thấm hút mồ hôi tốt.",
+                image: "https://placehold.co/400x300/007bff/ffffff?text=Ao+Phong"
+            },
+            {
+                id: 2,
+                name: "Cốc sứ giữ nhiệt",
+                price: "120.000 VNĐ",
+                desc: "Dung tích 350ml, nắp đậy chống tràn tiện lợi cho văn phòng.",
+                image: "https://placehold.co/400x300/28a745/ffffff?text=Coc+Su"
+            },
+            {
+                id: 3,
+                name: "Túi xách Canvas thời trang",
+                price: "150.000 VNĐ",
+                desc: "Vải bố dày dặn, đựng vừa laptop 14 inch và tài liệu.",
+                image: "https://placehold.co/400x300/ffc107/333333?text=Tui+Canvas"
+            },
+            {
+                id: 4,
+                name: "Bàn phím cơ không dây",
+                price: "850.000 VNĐ",
+                desc: "Kết nối Bluetooth 5.0, pin sạc dung lượng cao, gõ êm ái.",
+                image: "https://placehold.co/400x300/6f42c1/ffffff?text=Ban+Phim+Co"
+            },
+            {
+                id: 5,
+                name: "Chuột Gaming Ergonomic",
+                price: "420.000 VNĐ",
+                desc: "Thiết kế công thái học chống mỏi tay, độ nhạy 6400 DPI.",
+                image: "https://placehold.co/400x300/dc3545/ffffff?text=Chuot+Gaming"
+            },
+            {
+                id: 6,
+                name: "Sổ tay bìa da A5",
+                price: "85.000 VNĐ",
+                desc: "Giấy chống lóa 200 trang, kèm dây đánh dấu trang lịch sự.",
+                image: "https://placehold.co/400x300/17a2b8/ffffff?text=So+Tay"
+            }
+        ];
+
+        const productListEl = document.getElementById('productList');
+        const searchInputEl = document.getElementById('searchInput');
+        const errorMessageEl = document.getElementById('errorMessage');
+
+        // 2. Hàm render danh sách sản phẩm an toàn (chống XSS)
+        function renderProducts(items, searchKeyword = "") {
+            productListEl.innerHTML = ''; // Xóa nội dung cũ
+
+            if (items.length === 0) {
+                errorMessageEl.style.display = 'block';
+                // Sử dụng textContent để tránh thực thi mã HTML/JS độc hại từ keyword
+                errorMessageEl.textContent = `Không tìm thấy sản phẩm nào khớp với từ khóa "${searchKeyword}".`;
+                return;
+            }
+
+            errorMessageEl.style.display = 'none';
+
+            // Sử dụng DocumentFragment để gom các node trước khi gắn vào DOM (tối ưu hiệu năng)
+            const fragment = document.createDocumentFragment();
+
+            items.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+
+                const img = document.createElement('img');
+                img.className = 'product-img';
+                img.src = product.image;
+                img.alt = product.name;
+
+                const info = document.createElement('div');
+                info.className = 'product-info';
+
+                const topInfo = document.createElement('div');
+                const title = document.createElement('h3');
+                title.className = 'product-name';
+                title.textContent = product.name;
+
+                const desc = document.createElement('p');
+                desc.className = 'product-desc';
+                desc.textContent = product.desc;
+
+                topInfo.appendChild(title);
+                topInfo.appendChild(desc);
+
+                const price = document.createElement('div');
+                price.className = 'product-price';
+                price.textContent = product.price;
+
+                info.appendChild(topInfo);
+                info.appendChild(price);
+
+                card.appendChild(img);
+                card.appendChild(info);
+                fragment.appendChild(card);
+            });
+
+            productListEl.appendChild(fragment);
+        }
+
+        // 3. Kỹ thuật Debounce tối ưu hóa sự kiện gõ phím
+        function debounce(func, delay) {
+            let timeoutId;
+            return function (...args) {
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => {
+                    func.apply(this, args);
+                }, delay);
+            };
+        }
+
+        // 4. Hàm xử lý tìm kiếm
+        function handleSearch(event) {
+            // Chuẩn hóa input: loại bỏ khoảng trắng thừa 2 đầu và chuyển về chữ thường
+            const rawKeyword = event.target.value;
+            const normalizedKeyword = rawKeyword.trim().toLowerCase();
+
+            // Lọc mảng sản phẩm không phân biệt hoa thường
+            const filteredProducts = products.filter(product =>
+                product.name.toLowerCase().includes(normalizedKeyword)
+            );
+
+            renderProducts(filteredProducts, rawKeyword.trim());
+        }
+
+        // Lắng nghe sự kiện nhập liệu với độ trễ 250ms
+        searchInputEl.addEventListener('input', debounce(handleSearch, 250));
+
+        // Hiển thị toàn bộ sản phẩm khi vừa tải trang
+        renderProducts(products);
+    </script>
+
+</body>
+</html>
